@@ -1,6 +1,10 @@
-# BIG ASS CLIFF JUMPAH: scoring overhaul
+# BIG ASS CLIFF JUMPAH: scoring makeover
 
-Jessie wants a whole new scoring system. Not tweaks. Tear it down and rebuild it if that's what it takes. His words: "ok we need to have the other bots suggest complete scoring overhaul. even if that means rebuilding the entire shit."
+**Put your response in the jump-hawaii repo**, in the `audits/` folder, one file per bot, named day and time first, then the game, then you. Like: `audits/sat morning jumpah scoring makeover grok.md`.
+
+We want full makeovers, not patches.
+
+Jessie wants a whole new scoring system. Not tweaks, not patches: a full makeover. Tear it down and rebuild it if that's what it takes. His words: "ok we need to have the other bots suggest complete scoring overhaul. even if that means rebuilding the entire shit."
 
 The game is live at www.jumphawaii.space. Repo: ozone503-maker/jump-hawaii. It's a phone game where you run off a Big Island cliff into a freshwater pool, do tricks in the air, and five judges score you.
 
@@ -48,6 +52,6 @@ The five judges each watch one lane: Erv (technique), Dinny (the show), plus thr
 - A complete scoring spec: what gets measured, how much each thing is worth, how the five judges split it up, what a 10 looks like, what a 2 looks like.
 - Code or pseudocode for a new `judge()` (and `entry()` if you change landings) that we can drop in.
 - A table of 10 to 15 sample jumps and the score each one gets under your system.
-- Anything about timing, flips, the move cap or the landing buttons that should change to make the scoring feel fair.
+- If your system needs the controls or the landing flow rebuilt to work, rebuild them too: the buttons, timing, the move cap, how HEAD / CANNONBALL / FEET work. Show the new flow and the code.
 
-Go big. If the whole thing should be rebuilt a different way, say so and show it.
+Commit it all as one file in `audits/`. Go big. If the whole thing should be rebuilt a different way, say so and show it.
