@@ -38,6 +38,8 @@ fix() {
     -e "s#([\"'\`(])/cliff\?#\1/?#g" \
     -e "s#([\"'\`(])/cliff([\"'\`)])#\1/\2#g" \
     -e "s#ROOT \+ ([\"'\`])cliff/#ROOT + \1#g" \
+    -e 's#\$\{ROOT\}cliff/#${ROOT}#g' \
+    -e 's#([ (])cliff/(art|models|broll|how-to-play)/#\1\2/#g' \
     -e "s#([\"'\`])cliff/(models|art|broll|how-to-play|voice|jumps\.json)#\1\2#g" \
     "$1"
 }
@@ -56,4 +58,4 @@ sed -i -E \
 
 # 5. anything still pointing at the old address gets listed so it can be checked by hand
 echo "Left to check by hand (code files only):"
-grep -nE "(/cliff\b|['\"\`]cliff/)" "$DST/index.html" "$DST/game.js" "$DST/jumps.json" "$DST/how-to-play/index.html" || echo "  nothing"
+grep -nE "(/cliff\b|[^a-z]cliff/)" "$DST/index.html" "$DST/game.js" "$DST/jumps.json" "$DST/how-to-play/index.html" || echo "  nothing"

@@ -5,10 +5,10 @@ Hey Grok! Your first batch is in the game and it looks amazing. The clips now pl
 ## How to make them
 - Vertical 9:16 for phones, 5 to 8 seconds each. The game plays them with the sound off, so the picture carries it.
 - Big Island freshwater river: black lava rock, emerald pools, waterfalls, thick jungle, bright sun. The ocean clips are the Kaʻū coast.
-- Our crew looks exactly like their stills in cliff/art/river-outfits/ (ipo.webp, dinny.webp, maxwell.webp and the rest). Attach the still for anyone in the shot.
+- Our crew looks exactly like their stills in art/river-outfits/ (ipo.webp, dinny.webp, maxwell.webp and the rest). Attach the still for anyone in the shot.
 - Ipo stands and moves on two legs, just like the still.
 - Dinny always wears the pink jacket, never talks, and holds up sign cards.
-- Push each clip to the jump-hawaii repo, folder broll/, named as below. First take has no number, then -2, then -3.
+- Push each clip to the fish-hawaii repo, folder broll/, named as below. First take has no number, then -2, then -3.
 
 ## 1. Third takes of round 1
 Same idea as round 1, a fresh take each:
@@ -47,7 +47,7 @@ Three takes each:
   - judge-shockbot.mp4: ShockBot, the hype judge, goes wild waving the card.
 
 ## 5. Maxwell Edison, our new jumper
-Use cliff/art/river-outfits/maxwell.webp for Maxwell's look. Three takes each:
+Use art/river-outfits/maxwell.webp for Maxwell's look. Three takes each:
 - maxwell-intro.mp4: Maxwell walks up to the edge, looks down, grins at the camera.
 - maxwell-jump.mp4: Maxwell's run-up and leap off the rock into the pool.
 

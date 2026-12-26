@@ -45,7 +45,7 @@ Goal, in Jessie's words: "this has to be the best game in the world."
 - Wire the B-roll and title screen in as they land.
 
 **Everyone: 3D characters**
-- Look at the 3D crew models (Jessie, Gavin, Jason, 4Waze and Rich are in cliff/models/<name>.glb; Ipo uses art/models/ipo.glb from the fishing game) and list what would make them look better: faces, proportions, skin, hair, clothes, how they move in the air and how they hit the water.
+- Look at the 3D crew models (Jessie, Gavin, Jason, 4Waze and Rich are in models/<name>.glb; Ipo uses art/models/ipo.glb from the fishing game) and list what would make them look better: faces, proportions, skin, hair, clothes, how they move in the air and how they hit the water.
 - Suggest how to get better models (better image-to-3D runs from sharper Muse stills, rigging, animation) and keep each file small enough for phones.
 
 ## The crew
@@ -65,7 +65,7 @@ Hey Grok! Big Island Cliff Jumping needs a stack of B-roll: short clips of our c
 How to make them
 - Vertical 9:16 for phones. 5 to 10 seconds each.
 - Freshwater river, Big Island jungle. No pine trees and no snow-capped anything.
-- Push them to the jump-hawaii repo, folder broll/, with each file named as below.
+- Push them to the fish-hawaii repo, folder broll/, with each file named as below.
 
 Clips
 1. **title-crocs.mp4**: Close on a pair of light blue Crocs at the very edge of a lava cliff, toes over the drop. Waterfall pouring in the background, mist drifting. Slow push in.
@@ -104,3 +104,12 @@ Buffbot Bro, full body, river clothes, standing on black lava rock by a waterfal
 ShockBot, full body, river clothes, standing on black lava rock by a waterfall, vertical
 
 - River outfit stills landed Dec 24, 2026: all 14 Muse stills in `art/river-outfits/` (jessie, gavin, jason, 4waze, rich, ipo, erv, dinny, dia, buffbot, shockbot, ryan, dave, skippy), Jessie QC passed.
+
+## Missing art drop, Dec 25, 2026
+
+Done in one commit, see the missing art section in `cliff/README.md` and `art/contact-missing-art.webp`: cover, wailuku foliage (wired in jumps.json), 4 backgrounds plus 4 spot backgrounds (backgroundImage recorded per spot, not read by game.js yet), Vidu river outfit and 6 portrait snapshots (cast updated in jumps.json, Vidu already playable), Dinny judge 1 to 6 plus judge-dinny.mp4 slideshow and web copy, Maxwell 3D input package with notes and jumps patch, 3D quality pass notes, movie scene still and brief.
+
+Still open:
+- Maxwell GLB: blocked, no image-to-3D generator in the workspace. Input package is ready at `models/maxwell-input/`. Do not add Maxwell to the cast or enable his button until `models/maxwell.glb` is real.
+- Cover verdict: Jessie on the cover reads very lean and aged, hair wild and brown, beard small, Ipo short and poodle-like. Jessie calls keep, fix or park before public use.
+- Claude wiring when ready: read `look.backgroundImage` for spot title or loading backdrops, place judge-dinny in a BROLL set, check wailuku foliage cards in game for density.
