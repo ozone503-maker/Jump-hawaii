@@ -1,68 +1,61 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BIG ASS CLIFF JUMPAH score test</title>
-<style>body{font:15px/1.4 system-ui,sans-serif;background:#0b1d1f;color:#e8f1ef;margin:0;padding:16px}h1{font-size:20px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #2a4446;padding:6px 4px;text-align:left;vertical-align:top}th{color:#9fc3bd}b{color:#7fe0b4}select{font-size:15px}small{color:#9fc3bd}</style></head>
+<style>body{font:15px/1.4 system-ui,sans-serif;background:#0b1d1f;color:#e8f1ef;margin:0;padding:16px}h1{font-size:20px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #2a4446;padding:6px 4px;text-align:left;vertical-align:top}th{color:#9fc3bd}b{color:#7fe0b4}s{color:#7d9a96}select{font-size:15px}</style></head>
 <body><h1>BIG ASS CLIFF JUMPAH score test</h1>
-<p>Every row is a sample jump run through the game's real judging code (copied from <code>judge()</code> in game.js when this page was made). Spot: <select id="spot"></select></p>
-<table id="t"><thead><tr><th>Jump</th><th>Landing / jump / height / tricks / variety</th><th>Erv, Dinny, Dia, Buffbot, ShockBot</th><th>Total /50</th><th>Per judge</th></tr></thead><tbody></tbody></table>
+<p>Each row is a sample dive run through the game's real judging code, copied from <code>judge()</code> in game.js when this page was made. Five judges, highest and lowest dropped (crossed out), the other three added and multiplied by the degree of difficulty. Spot: <select id="spot"></select></p>
+<table id="t"><thead><tr><th>Dive</th><th>Takeoff / flight / entry</th><th>Erv, Dinny, Dia, Buffbot, ShockBot</th><th>Three × DD = total</th></tr></thead><tbody></tbody></table>
 <script>
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let SPOT = { id: 'wailuku' };
-const LANES = { wailuku: { diff: 1.6, kinds: 3, air: 2.05 }, ocean: { diff: 1.6, kinds: 3, air: 1.95 }, jungle: { diff: 1.2, kinds: 2, air: 1.74 }, tea: { diff: 1.2, kinds: 2, air: 1.56 }, ropeswing: { diff: .7, kinds: 1, air: 1.38 } };
+const LANES = { wailuku: { air: 2.05 }, ocean: { air: 1.95 }, jungle: { air: 1.74 }, tea: { air: 1.56 }, ropeswing: { air: 1.38 } };
+const JUDGES = [['erv', 'Erv', 'Entry', .15, .3, .55, -.3], ['dinny', 'Dinny', 'The show', .45, .25, .3, .2], ['dia', 'Dia', 'Flight', .2, .5, .3, 0], ['buffbot', 'Buffbot Bro', 'Style', .25, .4, .35, .3], ['shockbot', 'ShockBot', 'Takeoff', .5, .2, .3, 0]];
+const ENTRY_CURVE = [[0, 10], [5, 9.8], [15, 8.5], [30, 6], [40, 2.5], [50, 1], [60, 0]];   // smooth, no cliff at 15: straighter is always better
+function entryCurve(x) { for (let i = 1; i < ENTRY_CURVE.length; i++) { const [a, va] = ENTRY_CURVE[i - 1], [b, vb] = ENTRY_CURVE[i]; if (x <= b) return va + (vb - va) * (x - a) / (b - a) } return 0 }
 function judge(r) {
-  // Jessie's order, most important first: clean landing 22, clean jump 7, height and distance 7, tricks 10, different tricks 4 = 50.
-  // Any head or feet entry inside 30 degrees is clean and scores in the 30s with no tricks. Flips are the big payoff when you time them
-  // and still land clean: a flip is worth 5 trick points (a double flip fills the tricks, his anchor: a clean double back flip is about 9.9 a judge),
-  // a twist 3, a tuck, pike, starfish, knee grab or kick 1.5 and a repeated pose half that. Flips never lose value for repeating.
-  // The judges all score that same jump; each leans half a point at most toward the part they care about.
-  const c10 = v => Math.round(clamp(v, 0, 10) * 10) / 10, r1 = v => Math.round(v * 10) / 10, sp = LANES[SPOT.id] || LANES.wailuku, K = r.kind, mv = r.mv;
-  const clean = K === 'pencil' || K === 'dive', hurt = K === 'flop' || K === 'neck';
-  const names = mv.map(m => m.name), uniq = new Set(names).size, reps = names.length - uniq, count = uniq + .5 * reps;
-  let land = clean ? 22 - .1 * r.errD :  K === 'cannon' ? 10 : K === 'dud' ? 1 : 0;
-  if (clean && (r.rip || K === 'dive')) land = Math.min(22, land + 1);   // a rip, or going in head first, is the hardest clean entry there is
-  let form = clamp(1 - (r.messy ? .5 : 0) - (r.bonked ? .6 : 0), 0, 1), jump = 7 * (Math.min(.6, r.power) + .4 * (.55 * r.edge + .45 * form));   // a real leap earns most of these; a weak one doesn't   // any real leap earns most of these; a perfect takeoff earns the rest
-  let high = 7 * (Math.min(.6, r.power) + .4 * (.5 * r.power + .5 * clamp(r.air / (sp.air * .9), 0, 1)));
-  const seen = {}, isFlip = m => m.kind === 'back' || m.kind === 'front', flips = mv.filter(isFlip).length;
-  let trick = Math.min(10, mv.reduce((t, m) => { const u = isFlip(m) ? 5 : m.kind === 'twist' ? 3 : 1.5, rep = seen[m.name] = (seen[m.name] || 0) + 1; return t + (rep > 1 && !isFlip(m) ? u * .5 : u) }, 0));
-  let vary = [0, 1.5, 3, 4, 4][Math.min(4, uniq + (flips >= 2 ? 2 : 0))];   // linking flips is a combo in itself
-  if (K === 'safe') { trick *= .5; vary *= .5 } else if (K === 'dud') { jump *= .2; high *= .2; trick *= .2; vary *= .2 } else if (K === 'cannon') { trick = 0; vary = 0 }
-  if (r.ranOff) { land *= .3; jump = 0; high = 0; trick *= .3; vary *= .3 }   // fell off the edge: whatever happened after barely counts
-  if (hurt) land = jump = high = trick = vary = 0;
-  const parts = { land: r1(land), jump: r1(jump), high: r1(high), trick: r1(trick), vary: r1(vary) }, base = land + jump + high + trick + vary, br = base / 50;
-  const lean = x => clamp(x - br, -.5, .5) * (hurt ? 0 : 1), card = x => c10(base / 5 + lean(x));
-  const cards = [
-    { id: 'erv', name: 'Erv', lane: 'Technique', score: card(land / 22), note: hurt ? 'No.' : r.ranOff ? 'You fell off.' : K === 'cannon' ? 'Safe. Not pretty.' : K === 'dud' ? 'Way off line.' : K === 'safe' ? `${r.errD}° off. Straighter.` : r.rip ? 'Perfect line.' : `${r.errD}° off. Clean.` },
-    { id: 'dinny', name: 'Dinny', lane: 'The show', score: card(jump / 7), note: hurt ? 'OOF' : r.ranOff ? 'RAN OFF' : r.bonked ? 'HIT THE ROCK' : r.messy ? 'MESSY' : r.edge > .8 ? 'OFF THE LIP!' : r.edge < .3 ? 'CLOSER!' : 'CLEAN', sign: true },
-    { id: 'dia', name: 'Dia', lane: 'Difficulty', score: card(trick / 10), note: hurt ? 'No.' : K === 'cannon' ? 'No tricks count.' : !mv.length ? 'Try a move.' : count >= 3 ? 'Now THAT is a lot.' : 'Fit in another one.' },
-    { id: 'buffbot', name: 'Buffbot Bro', lane: 'Creativity', score: card(vary / 4), note: hurt ? 'Ouch.' : K === 'cannon' ? 'Classic.' : !mv.length ? 'Mix it up!' : reps ? 'Don\'t repeat yourself!' : uniq >= 3 ? 'Love the variety!' : 'Nice. Add a new one.' },
-    { id: 'shockbot', name: 'ShockBot', lane: 'Hype', score: card(high / 7), note: hurt ? 'Ooh, that hurt!' : high >= 8 ? 'Huge air! Hype!' : high >= 5 ? 'Good height!' : 'Run harder, fly higher!' },
-  ];
-  return { cards, mult: 1, parts };
+  const half = v => Math.round(clamp(v, 0, 10) * 2) / 2, r1 = v => Math.round(v * 10) / 10, sp = LANES[SPOT.id] || LANES.wailuku, K = r.kind, hurt = K === 'flop' || K === 'neck';
+  // takeoff: close to the edge, fast, high. Falling off is nothing.
+  const Tk = clamp(r.ranOff ? 0 : 10 * clamp(.45 * r.edge + .35 * r.power + .2 * clamp(r.air / sp.air, 0, 1), 0, 1) - (r.bonked ? 3 : 0), 0, 10);
+  // flight: a tight position, the spin stopped before the water, no switching positions mid-spin, arms in. A jump with no spin has little to show.
+  let Fl = !r.h && !r.t ? 6.5 : 9.4 - Math.min(2, r.switches * .5);
+  Fl -= Math.min(3, Math.max(0, r.omRev - .3) * 2); if (r.twLeft) Fl -= 1.5; if (!r.shape) Fl -= 1; if (r.bonked) Fl -= 2; Fl = clamp(Fl, 0, 10);
+  // entry: the angle on a smooth curve, then splash: not stretched, still spinning, still twisting
+  let En = K === 'cannon' ? 4 : entryCurve(r.errD); if (K !== 'cannon') { if (!r.stretch) En -= 1.5; En -= Math.min(3, Math.max(0, r.omRev - .3) * 3); if (r.twLeft) En -= 1 } En = clamp(En, 0, 10);
+  const raw = JUDGES.map(([, , , wT, wF, wE, off]) => { let v = (wT * Tk + wF * Fl) * (.4 + .6 * En / 10) + wE * En + off; if (K === 'cannon') v = Math.min(v, 6); if (r.ranOff) v *= .2; if (hurt) v = 0; return half(v) });
+  const dd = hurt ? 0 : r.ranOff || K === 'cannon' ? 1 : K === 'dud' ? Math.round((1 + (r.dd - 1) * .3) * 10) / 10 : r.dd;   // a dud keeps little of its difficulty; a cannonball and a fall keep none
+  const notes = [
+    hurt ? 'No.' : r.ranOff ? 'You fell off.' : K === 'cannon' ? 'Safe. Not pretty.' : `${r.errD}° off. ${r.rip ? 'Rip!' : r.errD <= 15 ? 'Clean.' : r.errD <= 30 ? 'Straighter.' : 'Dud.'}`,
+    hurt ? 'OOF' : r.ranOff ? 'RAN OFF' : r.bonked ? 'HIT THE ROCK' : r.edge > .8 ? 'OFF THE LIP!' : r.edge < .3 ? 'CLOSER!' : 'CLEAN',
+    hurt ? 'No.' : !r.h && !r.t ? 'Show me a flip.' : r.omRev > .6 ? 'Still spinning!' : !r.shape ? 'Arms everywhere.' : r.switches ? 'Pick a position.' : 'Tight in the air.',
+    hurt ? 'Ouch.' : K === 'cannon' ? 'Classic.' : r.dd >= 2.5 ? 'That dive is nasty!' : r.dd >= 1.7 ? 'Real dive. Respect.' : 'Clean style.',
+    hurt ? 'Ooh, that hurt!' : Tk >= 8 ? 'Huge leap!' : Tk >= 5 ? 'Good pop.' : 'Run harder!'];
+  const cards = JUDGES.map(([id, name, lane], i) => ({ id, name, lane, score: raw[i], note: notes[i], sign: id === 'dinny' }));
+  const out = { cards, dd, mult: 1, parts: { takeoff: r1(Tk), flight: r1(Fl), entry: r1(En) },
+    rescore() { const s = cards.map((c, i) => [c.score, i]).sort((a, b) => a[0] - b[0]), lo = s[0][1], hi = s[4][1]; cards.forEach((c, i) => c.drop = i === lo || i === hi); this.sum = cards.reduce((a, c, i) => i === lo || i === hi ? a : a + c.score, 0); this.total = Math.round(this.sum * dd * 10) / 10 } };
+  out.rescore(); return out;
 }
-const M = (k, n) => ({ kind: k, name: n });
-const T = M('tuck', 'Tuck'), P = M('pike', 'Pike'), S = M('spread', 'Starfish'), G = M('grab', 'Knee grab'), K = M('kick', 'Kick'), B = M('back', 'Back flip'), F = M('front', 'Front flip'), W = M('twist', 'Twist');
-const good = { edge: .85, power: .85, air: 1.9 }, ok = { edge: .55, power: .6, air: 1.6 };
+const good = { edge: .9, power: .9, air: 1.95, shape: 'feet', stretch: true, omRev: .05, switches: 0, h: 0, t: 0, dd: 1 }, ok = { ...good, edge: .55, power: .6, air: 1.6 };
 const SAMPLES = [
-  ['Clean feet first, 3 degrees off, no tricks', { kind: 'pencil', errD: 3, rip: true, mv: [], ...good }],
-  ['Clean head-first dive, 5 degrees off, no tricks', { kind: 'dive', errD: 5, mv: [], ...good }],
-  ['Feet first, 25 degrees off (still clean), no tricks', { kind: 'pencil', errD: 25, mv: [], ...good }],
-  ['Clean, one tuck', { kind: 'pencil', errD: 6, mv: [T], ...good }],
-  ['Clean, tuck, pike, knee grab', { kind: 'pencil', errD: 6, mv: [T, P, G], ...good }],
-  ['Clean, one back flip', { kind: 'pencil', errD: 6, mv: [B], ...good }],
-  ['Clean double back flip (his anchor: about 9.9 a judge)', { kind: 'pencil', errD: 4, mv: [B, B], ...good }],
-  ['Clean double back flip, an average leap', { kind: 'pencil', errD: 8, mv: [B, B], ...ok }],
-  ['Clean, back flip, twist, front flip', { kind: 'pencil', errD: 6, mv: [B, W, F], ...good }],
-  ['Clean dive after a front flip and a pike', { kind: 'dive', errD: 7, mv: [F, P], ...good }],
-  ['Cannonball', { kind: 'cannon', errD: 0, mv: [], ...good }],
-  ['Double back flip, landed 40 degrees off (dud)', { kind: 'dud', errD: 40, mv: [B, B], ...good }],
-  ['Belly flop', { kind: 'flop', errD: 80, mv: [T], ...good }],
-  ['Clean, but the flip was still turning at the water (neck breaker)', { kind: 'neck', errD: 20, mv: [B], ...good }],
-  ['Ran off the edge, clean feet first', { kind: 'pencil', errD: 6, mv: [], ...good, ranOff: true, edge: 0 }],
-  ['Fell off the edge, did a back flip and landed it', { kind: 'pencil', errD: 5, mv: [B], edge: 0, power: .3, air: 1.2, ranOff: true }],
-  ['Weak takeoff, clean feet first, no tricks', { kind: 'pencil', errD: 5, mv: [], edge: .2, power: .25, air: 1.1 }],
+  ['Feet-first jump, rip', { ...good, kind: 'pencil', errD: 2, rip: true }],
+  ['Feet-first jump, 25 degrees off', { ...good, kind: 'pencil', errD: 25 }],
+  ['Front dive, head first, clean', { ...good, kind: 'dive', errD: 4, h: 1, dd: 1.6, shape: 'head' }],
+  ['Back somersault, tuck, clean', { ...good, kind: 'pencil', errD: 5, h: 2, dd: 1.7 }],
+  ['1½ front, pike, head first', { ...good, kind: 'dive', errD: 5, h: 3, dd: 2.4, shape: 'head' }],
+  ['Double back, tuck, rip (his anchor: about 9.9 a judge)', { ...good, kind: 'pencil', errD: 1, rip: true, h: 4, dd: 2.4 }],
+  ['Double back, tuck, 12 degrees off', { ...good, kind: 'pencil', errD: 12, h: 4, dd: 2.4 }],
+  ['Double back, tuck, average leap', { ...ok, kind: 'pencil', errD: 6, h: 4, dd: 2.4 }],
+  ['Double back, pike, clean', { ...good, kind: 'pencil', errD: 4, h: 4, dd: 2.7 }],
+  ['2½ front, tuck, head first', { ...good, kind: 'dive', errD: 5, h: 5, dd: 2.9, shape: 'head' }],
+  ['Double back, still spinning at the water', { ...good, kind: 'pencil', errD: 18, h: 4, dd: 2.4, omRev: .9, stretch: false }],
+  ['Double back, 40 degree dud', { ...good, kind: 'dud', errD: 40, h: 4, dd: 2.4 }],
+  ['Cannonball', { ...good, kind: 'cannon', errD: 70, shape: 'cannon', stretch: false }],
+  ['Arms out, no HEAD or FEET picked, 10 off', { ...good, kind: 'pencil', errD: 10, shape: null, stretch: false }],
+  ['Fell off the edge, landed a somersault', { ...good, kind: 'pencil', errD: 5, h: 2, dd: 1.7, ranOff: true, edge: 0, power: .3 }],
+  ['Belly flop', { ...good, kind: 'flop', errD: 85 }],
+  ['Neck breaker', { ...good, kind: 'neck', errD: 50, h: 3, dd: 2.2, omRev: 1.6 }],
 ];
 const sel = document.getElementById('spot'); Object.keys(LANES).forEach(k => { const o = document.createElement('option'); o.value = o.textContent = k; sel.append(o) });
 function draw() { SPOT = { id: sel.value }; const tb = document.querySelector('#t tbody'); tb.innerHTML = '';
-  SAMPLES.forEach(([name, r]) => { const j = judge({ rip: false, messy: false, bonked: false, ranOff: false, splash: 0, ...r }), tot = j.cards.reduce((a, c) => a + c.score, 0), p = j.parts;
-    const tr = document.createElement('tr'); tr.innerHTML = `<td>${name}</td><td>${p.land} / ${p.jump} / ${p.high} / ${p.trick} / ${p.vary}</td><td>${j.cards.map(c => c.score).join(', ')}<br><small>${j.cards.map(c => c.note).join(' · ')}</small></td><td><b>${tot.toFixed(1)}</b></td><td>${(tot / 5).toFixed(1)}</td>`; tb.append(tr) }) }
+  SAMPLES.forEach(([name, r]) => { const j = judge({ bonked: false, ranOff: false, twLeft: false, rip: false, ...r }), p = j.parts;
+    const tr = document.createElement('tr'); tr.innerHTML = `<td>${name}</td><td>${p.takeoff} / ${p.flight} / ${p.entry}</td><td>${j.cards.map(c => c.drop ? `<s>${c.score}</s>` : c.score).join(', ')}</td><td><b>${j.sum} × ${j.dd} = ${j.total}</b></td>`; tb.append(tr) }) }
 sel.onchange = draw; draw();
 </script></body></html>
