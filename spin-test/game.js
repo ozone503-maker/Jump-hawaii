@@ -578,6 +578,7 @@ const POSES = {
   climb: [-1.2, 1.4, -.4, .6, .1, .1, [.3, .9, .5], [-.3, .9, .5]],
   flop: [-.1, .2, -.1, .2, .4, .4, [1, .2, 0], [-1, .2, 0]],
   hang: [-.45, .35, -.45, .35, .06, .06, [.12, 1, .05], [-.12, 1, .05]],
+  sit: [-1.45, 1.5, -1.45, 1.5, .18, .18, [.55, -.55, .35], [-.55, -.55, .35]],   // sat in a tube or a raft, arms resting on the sides
 };
 // a jumper with a real skeleton can curl the back and bend the elbows, so these moves go all the way (same numbers as POSES, plus elbow bend and pointed toes)
 const SKEL_POSES = {
@@ -585,6 +586,7 @@ const SKEL_POSES = {
   pike: [-2.9, 0, -2.9, 0, .06, .06, [.18, .75, .65], [-.18, .75, .65], 0, 0, 0, 1.15, .1, .9],   // folded flat at the hips, legs straight out, hands to the toes
   grab: [-2.55, 2.45, -.25, .1, .05, .05, [.25, -.75, .6], [-1, .15, .1], 0, 0, 0, .35, .45, .6],   // one knee hugged up high with that hand, the other leg long, free arm out
   lock: [0, 0, 0, 0, 0, 0, [.07, -1, 0], [-.07, -1, 0], 0, 0, 0, 0, .05, .9],   // straight as a pencil, toes pointed
+  sit: [-1.5, 1.55, -1.5, 1.55, .15, .15, [.6, -.55, .3], [-.6, -.55, .3], 0, 0, 0, .1, .35, .4],   // sat back in a tube or a raft
 };
 function poseOf(n, skel) { const a = (skel && SKEL_POSES[n]) || POSES[n] || POSES.stand; return { hP: a[0], kP: a[1], hN: a[2], kN: a[3], sP: a[4], sN: a[5], aP: v3(...a[6]).normalize(), aN: v3(...a[7]).normalize(), cycle: a[8] || 0, amp: a[9] || 0, armCycle: a[10] || 0, lean: a[11] || 0, elbow: a[12] != null ? a[12] : .12, toe: a[13] || 0 } }
 
@@ -875,7 +877,7 @@ async function setJumper() {
   const others = ['rich', 'ipo', 'gavin', 'jason', '4waze', 'jessie', 'vidu'].filter(i => i !== S.who).slice(0, 2);
   const spots = [v3(JX - 3.2, 0, EDGE.z + 3.4), v3(JX + 2.6, 0, EDGE.z + 3.9)];
   for (let k = 0; k < others.length; k++) { const p = new Person(await loadCrew(others[k])); p.id = others[k]; const s = spots[k]; s.y = groundY(s.x, s.z) + p.rig.com; p.g.position.copy(s); p.yaw = Math.atan2(LAUNCH.x - s.x, LAUNCH.z - 1 - s.z); G.crew.push(p) }
-  toReady();
+  toReady(); setTimeout(() => RIDE.ok = true, 5000);   // riders join the river once the jump spot has loaded
 }
 addEventListener('pointerdown', () => { AU.init(); AU.ctx?.resume?.(); AU.set(S.snd); AU.music() }, { once: true });   // the soundtrack starts on your first tap anywhere (phones won't play sound before a tap)
 $('bGo').onclick = async () => {
@@ -896,7 +898,7 @@ $('bGo').onclick = async () => {
 const BROLL = (() => {
   const SET = { intro: ['edge-peek', 'edge-peek-2', 'edge-peek-3', 'title-crocs', 'title-crocs-2', 'title-crocs-3', 'wet-rock-run', 'wet-rock-run-2', 'wet-rock-run-3', 'waterfall-drift', 'waterfall-drift-2', 'waterfall-drift-3'],
     jungle: ['jungle-intro', 'jungle-intro-2', 'jungle-intro-3'], tea: ['tea-intro', 'tea-intro-2', 'tea-intro-3'], ropeswing: ['rope-swing', 'rope-swing-2', 'rope-swing-3'], ocean: ['ka-lae-ocean', 'ka-lae-ocean-2', 'ka-lae-ocean-3'],
-    clean: ['perfect-dive', 'perfect-dive-2', 'perfect-dive-3', 'underwater-punch', 'underwater-punch-2', 'underwater-punch-3'], great: ['judge-dia', 'judge-erv'],
+    clean: ['perfect-dive', 'perfect-dive-2', 'perfect-dive-3', 'underwater-punch', 'underwater-punch-2', 'underwater-punch-3'], great: ['judge-dia', 'judge-erv', 'perfect-dive', 'perfect-dive-2', 'perfect-dive-3'],
     ten: ['judges-ten', 'judges-ten-2', 'judges-ten-3', 'judge-buffbot', 'judge-shockbot'], cannon: ['cannonball', 'cannonball-2', 'cannonball-3'], flop: ['belly-flop', 'belly-flop-2', 'belly-flop-3'],
     dud: ['judges-wince', 'judges-wince-2', 'judges-wince-3', 'climb-out', 'climb-out-2', 'climb-out-3'], swept: ['swept', 'swept-2', 'swept-3'],
     win: ['crowd-cheer', 'crowd-cheer-2', 'crowd-cheer-3', 'high-five', 'high-five-2', 'high-five-3'], place: ['high-five', 'high-five-2', 'high-five-3'],
@@ -936,7 +938,7 @@ function toReady() {
   $('pmI').style.width = '0%'; $('pmV').textContent = ''; $('bRun').textContent = SW ? 'Hold to lean back' : 'Tap to run';
   $('readyTxt').textContent = '';
   if (SW) { ROPE.free = null; me.setPose('hang', 20); me.pitch = 0; ropeTo(me.g.position.clone().add(v3(0, HOFF, 0))) }
-  VO.hush(); $('pop').innerHTML = ''; $('snap').classList.remove('on'); clearTimeout(showCards.t);   // nothing said or shown on the last jump carries into this one
+  VO.hush(); $('pop').innerHTML = ''; $('snap').classList.remove('on'); clearTimeout(showCards.t); G.pendingClip = null;   // nothing said or shown on the last jump carries into this one
   $('bReplay').style.display = 'none'; $('bReplayR').style.display = 'none'; G.cutBack = false; AU.under(false); $('under').style.opacity = 0; shafts.visible = false; $('cards').classList.remove('on');
   if (T && T.fresh) { T.fresh = false; G.introClip = true; setTimeout(() => BROLL.play('tourstart'), 600) }   // the crew lines up when a tournament starts
   else if (!G.introClip && G.hearts > 0) { G.introClip = true; setTimeout(() => BROLL.play(SW ? 'ropeswing' : SPOT.id === 'ocean' ? 'ocean' : SPOT.id === 'jungle' ? 'jungle' : SPOT.id === 'tea' ? 'tea' : 'intro'), 600) }   // one clip when you first walk up to a spot
@@ -1029,23 +1031,28 @@ function bankCrash() { tourJump(0); G.phase = 'short'; panel(null); $('combo').s
 function cameShort() { tourJump(0); G.phase = 'short'; panel(null); $('combo').style.display = 'none'; JREC.stop(); G.me.setPose('stand', 8); pop('Came up short', 'You let go too far back', '#ffd27a'); VO.say('short', { cut: true }); buzz(40); setTimeout(() => { if (G.phase === 'short') toReady() }, 1600) }
 /* =================== TUBERS AND RAFTERS =================== */
 // river traffic floats through the pool; land a cannonball on one and it flips, riders dumped in laughing
+// the crew who aren't jumping ride the river: whoever isn't up on the rock, on the jump or in this tournament takes a tube or a raft
+const RIDE = { busy: new Set(), ok: false };
+function freeRider() { const used = new Set([S.who, ...G.crew.map(p => p.id), ...(T ? T.cpu.map(c => c.id) : []), G.cpu && G.cpu.c && G.cpu.c.id, ...RIDE.busy]); const ids = CREW.map(c => c.id).filter(id => GLB[id] && !used.has(id)); return ids.length ? ids[Math.floor(Math.random() * ids.length)] : null }
+function seatCrew(parent, x, y, z, ry, f) {
+  if (!RIDE.ok || (navigator.connection && navigator.connection.saveData)) return false; const id = freeRider(); if (!id) return false; RIDE.busy.add(id); f.crew.push(id);
+  loadCrew(id).then(rig => { if (f.gone || f.flip > 0) { RIDE.busy.delete(id); return } const p = new Person(rig); scene.remove(p.g); p.id = id; p.yaw = ry; p.pose = poseOf('sit', rig.spine); p.setPose('sit', 99); p.update(.016, 0);
+    p.g.position.set(x, y + rig.com * .45, z); p.g.traverse(o => { if (o.isMesh) o.castShadow = true }); parent.add(p.g); f.riders.push(p.g) });
+  return true }
 const FLOAT = (() => {
   const list = [], ST = new THREE.MeshStandardMaterial({ color: '#202326', roughness: .5 }), SKINS = ['#e0b08f', '#b57a52', '#8a5a3b', '#f1c9a5', '#6e4630'], SUITS = ['#e8433a', '#2a7de1', '#f2b330', '#22a67a', '#d84aa8', '#1d1d1d'], RAFTS = ['#f2c230', '#e8433a', '#2a7de1'];
   const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: .6 }), pick = a => a[Math.floor(Math.random() * a.length)];
-  function rider() { const g = new THREE.Group(), suit = mat(pick(SUITS)), skin = mat(pick(SKINS));
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(.17, .32, 4, 8), suit); body.position.y = .32; g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 10), skin); head.position.y = .7; g.add(head);
-    for (const sx of [-1, 1]) { const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.05, .3, 3, 6), skin); arm.position.set(sx * .24, .4, .05); arm.rotation.z = sx * .9; g.add(arm); const leg = new THREE.Mesh(new THREE.CapsuleGeometry(.06, .36, 3, 6), skin); leg.position.set(sx * .09, .12, .3); leg.rotation.x = 1.3; g.add(leg) }
-    g.traverse(o => o.castShadow = true); return g }
   function make(type) {
-    const g = new THREE.Group(), body = new THREE.Group(); g.add(body); const riders = [];
-    if (type === 'tube') { const t = new THREE.Mesh(new THREE.TorusGeometry(.5, .2, 10, 22), Math.random() < .6 ? ST : mat(pick(['#f2b330', '#ff7aa8', '#3fb6e8']))); t.rotation.x = Math.PI / 2; t.position.y = .1; body.add(t); const r = rider(); r.position.set(0, -.05, -.1); body.add(r); riders.push(r) }
+    const g = new THREE.Group(), body = new THREE.Group(); g.add(body); const riders = [], crew = [];
+    if (type === 'tube') { const t = new THREE.Mesh(new THREE.TorusGeometry(.5, .2, 10, 22), Math.random() < .6 ? ST : mat(pick(['#f2b330', '#ff7aa8', '#3fb6e8']))); t.rotation.x = Math.PI / 2; t.position.y = .1; body.add(t); }
     else { const c = mat(pick(RAFTS)), base = new THREE.Mesh(new THREE.BoxGeometry(2.3, .22, 1.25), c); base.position.y = .1; body.add(base);
       for (const z of [-.58, .58]) { const rim = new THREE.Mesh(new THREE.CapsuleGeometry(.15, 2.0, 4, 10), c); rim.rotation.z = Math.PI / 2; rim.position.set(0, .26, z); body.add(rim) }
       for (const x of [-1.1, 1.1]) { const rim = new THREE.Mesh(new THREE.CapsuleGeometry(.15, .95, 4, 10), c); rim.rotation.x = Math.PI / 2; rim.position.set(x, .26, 0); body.add(rim) }
-      for (const x of [-.55, .55]) { const r = rider(); r.position.set(x, .15, 0); r.rotation.y = Math.PI / 2; body.add(r); riders.push(r) } }
+    }
     g.traverse(o => { if (o.isMesh) o.castShadow = true });
-    return { g, body, riders, type, r: type === 'tube' ? .75 : 1.35, x: -9, z: -13.5 + Math.random() * 6.5, vx: .55 + TODAY.cur * .7 + Math.random() * .25, spin: (Math.random() - .5) * .3, flip: 0, rock: 0, t: Math.random() * 9, swim: [] };
+    const f = { g, body, riders, crew, type, r: type === 'tube' ? .75 : 1.35, x: -9, z: -13.5 + Math.random() * 6.5, vx: .55 + TODAY.cur * .7 + Math.random() * .25, spin: (Math.random() - .5) * .3, flip: 0, rock: 0, t: Math.random() * 9, swim: [] };
+    if (type === 'tube') seatCrew(body, 0, -.05, -.1, Math.random() * TAU, f); else for (const x of [-.55, .55]) seatCrew(body, x, -.02, 0, Math.PI / 2, f);
+    return f;
   }
   let next = 2.5;
   return {
@@ -1055,7 +1062,7 @@ const FLOAT = (() => {
         if (f.flip > 0) { f.flip = Math.min(1, f.flip + dt * 1.6); f.body.rotation.x = Math.PI * (1 - Math.pow(1 - f.flip, 3)); f.body.position.y = Math.sin(f.flip * Math.PI) * .8 }
         if (f.rock > 0) { f.rock = Math.max(0, f.rock - dt); f.body.rotation.z = Math.sin(f.t * 14) * .35 * f.rock }
         for (const w of f.swim) { w.t += dt; w.m.position.x += (f.vx * .8 + w.vx) * dt; w.m.position.z += w.vz * dt; w.m.position.y = -.45 + Math.sin(w.t * 3) * .05; w.m.rotation.x = Math.sin(w.t * 5) * .2 }
-        if (f.x > 17) { scene.remove(f.g); f.swim.forEach(w => scene.remove(w.m)); list.splice(i, 1) } } },
+        if (f.x > 17) { scene.remove(f.g); f.swim.forEach(w => scene.remove(w.m)); f.gone = true; f.crew.forEach(id => RIDE.busy.delete(id)); list.splice(i, 1) } } },
     hit(P) { for (const f of list) if (f.flip === 0 && Math.hypot(P.x - f.x, P.z - f.z) < f.r + .3) return f; return null },
     capsize(f) { f.flip = .001; f.vx *= .6;
       f.riders.forEach((r, k) => { const wp = new THREE.Vector3(); r.getWorldPosition(wp); f.body.remove(r); r.position.copy(wp); r.rotation.set(0, Math.random() * TAU, 0); scene.add(r); f.swim.push({ m: r, t: Math.random() * 3, vx: (Math.random() - .3) * .4, vz: (k ? 1 : -1) * (.25 + Math.random() * .2) }) });
@@ -1113,7 +1120,7 @@ function entry() {
   const top = realTen && !G.lastTen; G.lastTen = top;   // Dinny's 10 only for a real 10, never two jumps running
   const clip = hurt ? 'flop' : kind === 'cannon' ? 'cannon' : kind === 'dud' ? (Math.random() < .5 ? 'dud' : null) : (kind === 'pencil' || kind === 'dive') ? (top ? 'ten' : avg >= 8.5 && Math.random() < .5 ? 'great' : Math.random() < .6 ? 'clean' : null) : null;   // a near-perfect jump can get Dia or Erv holding up 9.5
   const res = J.result, snap = (kind === 'pencil' || kind === 'dive' || kind === 'cannon') ? 'good' : (hurt || kind === 'dud') ? 'bad' : null;   // a still only when no clip plays
-  setTimeout(() => { if (!clip) { showCards(res); SNAP.show(snap); return } if (JREC.rec) JREC.stop(); BROLL.play(clip, played => { if (played) cutBack(res); else { showCards(res); SNAP.show(snap) } }) }, clip ? 1700 : 1400);   // the splash, then the clip, then the judges' cards
+  G.pendingClip = clip; setTimeout(() => { showCards(res); if (!clip) SNAP.show(snap) }, 1400);   // you always swim back yourself; a clip plays as the climb-out once you reach the rock
 }
 // Scored like the real sport. Five judges each score the whole jump 0 to 10 in halves: takeoff, air and mostly the landing,
 // each with their own taste. The high and low cards drop, the other three add up, and that's multiplied by difficulty.
@@ -1180,8 +1187,9 @@ function swimStep(dt) {
   me.yaw = Math.atan2(v.x, v.z); me.pitch = lerp(me.pitch, G.swimHold ? 1.35 : .35, dt * 4); me.setPose(G.swimHold ? 'swim' : 'tread', 6);
   if (G.swimHold && Math.random() < dt * 4) spray(v3(P.x, 0, P.z), 2, .5);
   const total = J.from.distanceTo(tgt); $('swI').style.width = clamp((1 - d / total) * 100, 0, 100) + '%'; $('swV').textContent = `${d.toFixed(0)} m`;
+  if (d < .9 && G.pendingClip) { const c = G.pendingClip; G.pendingClip = null; if (JREC.rec) JREC.stop(); BROLL.play(c, played => { if (played && (G.phase === 'walk' || G.phase === 'swim' || G.phase === 'ready')) cutBack(null) }) }
   if (d < .9) { J.st = 'climb'; J.t = 0; J.from = P.clone(); me.setPose('climb', 8); $('swimTxt').textContent = 'Up on the rock.'; G.phase = 'walk' }
-  else if (P.x > SHELF.x + 6) { $('swimTxt').textContent = 'Swept!'; VO.say('swept', { cut: true }); BROLL.play('swept'); J.st = 'climb'; J.t = 0; J.from = P.clone(); G.phase = 'walk'; J.swept = true }
+  else if (P.x > SHELF.x + 6) { G.pendingClip = null; $('swimTxt').textContent = 'Swept!'; VO.say('swept', { cut: true }); BROLL.play('swept'); J.st = 'climb'; J.t = 0; J.from = P.clone(); G.phase = 'walk'; J.swept = true }
 }
 // walk back along the worn path to the run-up
 const PATHW = PATH.map(([x, dz]) => { const z = edgeNear(x, topNear(x)) + dz; return v3(x, groundY(x, z), z) });
